@@ -15,3 +15,10 @@ export interface Recipe {
   appliance: string;
   ustensils: string[];
 }
+
+export type FilterType = "ingredients" | "appliances" | "ustensils";
+
+export interface Tag {
+  type: FilterType;
+  value: string;
+}

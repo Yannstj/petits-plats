@@ -1,4 +1,9 @@
+import { normalize } from "../utils/text";
+
 export class FilterDropdown {
+  private items: string[] = [];
+  private search: HTMLInputElement;
+  private onSelect: (value: string) => void;
   private container: HTMLElement;
   private label: string;
   private panel: HTMLElement;
@@ -6,8 +11,13 @@ export class FilterDropdown {
   private list: HTMLUListElement;
   private button: HTMLButtonElement;
 
-  constructor(container: HTMLElement, label: string) {
+  constructor(
+    container: HTMLElement,
+    label: string,
+    onSelect: (value: string) => void,
+  ) {
     this.container = container;
+    this.onSelect = onSelect;
     this.label = label;
 
     this.button = document.createElement("button");
@@ -28,6 +38,9 @@ export class FilterDropdown {
       <input type="search" aria-label="Rechercher dans ${this.label}"
         class="mb-4 w-full rounded-sm border border-gray-300 px-2 py-1 text-sm outline-none" />`;
 
+    this.search = this.panel.querySelector("input")!;
+    this.search.addEventListener("input", () => this.renderItems());
+
     this.list = document.createElement("ul");
     this.list.className = "max-h-64 space-y-3 overflow-y-auto text-sm";
     this.panel.appendChild(this.list);
@@ -37,12 +50,25 @@ export class FilterDropdown {
   }
 
   setItems(items: string[]): void {
+    this.items = items;
+    this.renderItems();
+  }
+
+  private renderItems(): void {
+    const query = normalize(this.search.value);
     this.list.replaceChildren(
-      ...items.map((item) => {
-        const li = document.createElement("li");
-        li.textContent = item;
-        return li;
-      }),
+      ...this.items
+        .filter((item) => normalize(item).includes(query))
+        .map((item) => {
+          const li = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "w-full text-left hover:bg-primary";
+          button.textContent = item;
+          button.addEventListener("click", () => this.onSelect(item));
+          li.appendChild(button);
+          return li;
+        }),
     );
   }
 
