@@ -35,8 +35,14 @@ export class FilterDropdown {
     this.panel = document.createElement("div");
     this.panel.className = "hidden px-4 pb-4";
     this.panel.innerHTML = `
-      <input type="search" aria-label="Rechercher dans ${this.label}"
-        class="mb-4 w-full rounded-sm border border-gray-300 px-2 py-1 text-sm outline-none" />`;
+      <div class="relative mb-4">
+        <input type="search" aria-label="Rechercher dans ${this.label}"
+          class="w-full rounded-sm border border-gray-300 py-1 pl-2 pr-8 text-sm outline-none" />
+        <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 5 5" stroke-linecap="round" />
+        </svg>
+      </div>`;
 
     this.search = this.panel.querySelector("input")!;
     this.search.addEventListener("input", () => this.renderItems());

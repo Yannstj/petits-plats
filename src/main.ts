@@ -5,6 +5,8 @@ import { RecipeList } from "./views/RecipeList";
 import { RecipeCounter } from "./views/RecipeCounter";
 import { FilterDropdown } from "./views/FilterDropdown";
 import { TagList } from "./views/TagList";
+import { SearchBar } from "./views/SearchBar";
+import { searchRecipes } from "./utils/search";
 import {
   getAppliances,
   getIngredients,
@@ -64,6 +66,13 @@ function renderFilters(): void {
   tagList.render(selectedTags);
 }
 
-list.render(recipes);
-counter.render(recipes.length);
+function renderRecipes(query: string): void {
+  const results = searchRecipes(recipes, query);
+  list.render(results);
+  counter.render(results.length);
+}
+
+new SearchBar(document.querySelector<HTMLInputElement>("#search")!, renderRecipes);
+
+renderRecipes("");
 renderFilters();
