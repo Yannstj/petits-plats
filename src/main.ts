@@ -6,14 +6,16 @@ import { RecipeCounter } from "./views/RecipeCounter";
 import { FilterDropdown } from "./views/FilterDropdown";
 import { TagList } from "./views/TagList";
 import { SearchBar } from "./views/SearchBar";
-import { searchRecipes } from "./utils/search";
+import { buildIndex, filterRecipes } from "./utils/filterRecipes";
 import {
   getAppliances,
   getIngredients,
   getUstensils,
 } from "./utils/filterOptions";
 
+let query = "";
 let selectedTags: Tag[] = [];
+const index = buildIndex(recipes);
 
 const list = new RecipeList(document.querySelector<HTMLElement>("#recipes")!);
 const counter = new RecipeCounter(
@@ -25,7 +27,7 @@ const tagList = new TagList(
     selectedTags = selectedTags.filter(
       (t) => !(t.type === tag.type && t.value === tag.value),
     );
-    renderFilters();
+    render();
   },
 );
 
@@ -35,7 +37,7 @@ function createDropdown(id: string, label: string, type: FilterType) {
     label,
     (value) => {
       selectedTags = [...selectedTags, { type, value }];
-      renderFilters();
+      render();
     },
   );
 }
@@ -53,26 +55,29 @@ function availableItems(type: FilterType, items: string[]): string[] {
   return items.filter((item) => !selected.includes(item));
 }
 
-function renderFilters(): void {
+function render(): void {
+  const results = filterRecipes(index, query, selectedTags);
+
+  list.show(new Set(results.map((recipe) => recipe.id)));
+  counter.render(results.length);
+
+  // Les items proposés ne viennent que des recettes encore affichées.
   dropdowns.ingredients.setItems(
-    availableItems("ingredients", getIngredients(recipes)),
+    availableItems("ingredients", getIngredients(results)),
   );
   dropdowns.appliances.setItems(
-    availableItems("appliances", getAppliances(recipes)),
+    availableItems("appliances", getAppliances(results)),
   );
   dropdowns.ustensils.setItems(
-    availableItems("ustensils", getUstensils(recipes)),
+    availableItems("ustensils", getUstensils(results)),
   );
   tagList.render(selectedTags);
 }
 
-function renderRecipes(query: string): void {
-  const results = searchRecipes(recipes, query);
-  list.render(results);
-  counter.render(results.length);
-}
+new SearchBar(document.querySelector<HTMLInputElement>("#search")!, (value) => {
+  query = value;
+  render();
+});
 
-new SearchBar(document.querySelector<HTMLInputElement>("#search")!, renderRecipes);
-
-renderRecipes("");
-renderFilters();
+list.render(recipes);
+render();
