@@ -1,5 +1,4 @@
-import type { Recipe, Tag } from "../types";
-import { MIN_QUERY_LENGTH } from "./search";
+import type { Recipe } from "../types";
 import { normalize } from "./text";
 
 // Données normalisées calculées une seule fois par recette :
@@ -25,28 +24,4 @@ export function buildIndex(recipes: Recipe[]): IndexedRecipe[] {
       ustensils: new Set(recipe.ustensils.map(normalize)),
     };
   });
-}
-
-function matchesTag(item: IndexedRecipe, { type, value }: Tag): boolean {
-  const key = normalize(value);
-  if (type === "ingredients") return item.ingredients.has(key);
-  if (type === "ustensils") return item.ustensils.has(key);
-  return item.appliance === key;
-}
-
-export function filterRecipes(
-  index: IndexedRecipe[],
-  query: string,
-  tags: Tag[],
-): Recipe[] {
-  const needle = normalize(query);
-  const hasQuery = needle.length >= MIN_QUERY_LENGTH;
-
-  return index
-    .filter(
-      (item) =>
-        (!hasQuery || item.text.includes(needle)) &&
-        tags.every((tag) => matchesTag(item, tag)),
-    )
-    .map(({ recipe }) => recipe);
 }

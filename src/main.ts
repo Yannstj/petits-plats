@@ -6,7 +6,9 @@ import { RecipeCounter } from "./views/RecipeCounter";
 import { FilterDropdown } from "./views/FilterDropdown";
 import { TagList } from "./views/TagList";
 import { SearchBar } from "./views/SearchBar";
-import { buildIndex, filterRecipes } from "./utils/filterRecipes";
+import { EmptyState } from "./views/EmptyState";
+import { buildIndex } from "./utils/filterRecipes";
+import { filterRecipesLoops } from "./utils/filterRecipesLoops";
 import {
   getAppliances,
   getIngredients,
@@ -20,6 +22,9 @@ const index = buildIndex(recipes);
 const list = new RecipeList(document.querySelector<HTMLElement>("#recipes")!);
 const counter = new RecipeCounter(
   document.querySelector<HTMLElement>("#recipe-count")!,
+);
+const emptyState = new EmptyState(
+  document.querySelector<HTMLElement>("#no-results")!,
 );
 const tagList = new TagList(
   document.querySelector<HTMLElement>("#tags")!,
@@ -56,10 +61,11 @@ function availableItems(type: FilterType, items: string[]): string[] {
 }
 
 function render(): void {
-  const results = filterRecipes(index, query, selectedTags);
+  const results = filterRecipesLoops(index, query, selectedTags);
 
   list.show(new Set(results.map((recipe) => recipe.id)));
   counter.render(results.length);
+  emptyState.render(results.length === 0, query);
 
   // Les items proposés ne viennent que des recettes encore affichées.
   dropdowns.ingredients.setItems(
