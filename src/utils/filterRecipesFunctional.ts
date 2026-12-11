@@ -1,7 +1,7 @@
 import type { Recipe, Tag } from "../types";
 import type { buildIndex } from "./filterRecipes";
 import { matchesTag } from "./matchesTag";
-import { MIN_QUERY_LENGTH } from "./search"; // vaut 3 
+import { MIN_QUERY_LENGTH } from "../constants"; // vaut 3
 import { normalize } from "./text";
 
 type Index = ReturnType<typeof buildIndex>;
