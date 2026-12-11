@@ -1,23 +1,10 @@
 import type { Recipe, Tag } from "../types";
 import type { buildIndex } from "./filterRecipes";
 import { MIN_QUERY_LENGTH } from "./search";
+import { matchesTag, type IndexedRecipe } from "./matchesTag";
 import { normalize } from "./text";
 
 type Index = ReturnType<typeof buildIndex>;
-type IndexedRecipe = Index[number];
-
-// est-ce que la recette correspond à un seul tag ?
-function matchesTag(item: IndexedRecipe, tag: Tag): boolean {
-  const value = normalize(tag.value);
-
-  if (tag.type === "ingredients") {
-    return item.ingredients.has(value);
-  }
-  if (tag.type === "ustensils") {
-    return item.ustensils.has(value);
-  }
-  return item.appliance === value;
-}
 
 // est-ce que la recette correspond à TOUS les tags ?
 function matchesAllTags(item: IndexedRecipe, tags: Tag[]): boolean {
