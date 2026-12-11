@@ -1,11 +1,10 @@
 import type { Recipe, Tag } from "../types";
 import type { buildIndex } from "./filterRecipes";
-import { MIN_QUERY_LENGTH } from "./search";
+import { MIN_QUERY_LENGTH } from "./search"; // 3
 import { matchesTag, type IndexedRecipe } from "./matchesTag";
 import { normalize } from "./text";
 
 type Index = ReturnType<typeof buildIndex>;
-
 // est-ce que la recette correspond à TOUS les tags ?
 function matchesAllTags(item: IndexedRecipe, tags: Tag[]): boolean {
   for (let i = 0; i < tags.length; i++) {
@@ -27,7 +26,6 @@ export function filterRecipesLoops(
   for (let i = 0; i < index.length; i++) {
     const item = index[i];
 
-    // 1. le texte (seulement si la recherche fait 3 caractères ou plus)
     if (search.length >= MIN_QUERY_LENGTH) {
       if (!item.text.includes(search)) {
         continue; // recette suivante
