@@ -2,7 +2,7 @@ import type { Recipe } from "../types";
 import { capitalize, normalize } from "./text";
 
 function uniqueSorted(values: string[]): string[] {
-  // clé normalisée ("creme") -> libellé affiché ("Crème") :
+  // clé normalisée avec normalisze()
   // on déduplique sur la clé, on affiche la valeur
   const byKey = new Map<string, string>();
   for (const value of values) {
@@ -10,10 +10,12 @@ function uniqueSorted(values: string[]): string[] {
     // première occurrence gardée, chaînes vides ignorées
     if (key && !byKey.has(key)) byKey.set(key, capitalize(value));
   }
-  return [...byKey.entries()]
-    // tri sur la clé : "Éclair" se range à "e", pas après "z"
-    .sort(([a], [b]) => a.localeCompare(b, "fr"))
-    .map(([, value]) => value);
+  return (
+    [...byKey.entries()]
+      // tri sur la clé : "Éclair" se range à "e", pas après "z"
+      .sort(([a], [b]) => a.localeCompare(b, "fr"))
+      .map(([, value]) => value)
+  );
 }
 
 export function getIngredients(recipes: Recipe[]): string[] {
